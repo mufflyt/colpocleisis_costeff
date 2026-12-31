@@ -222,7 +222,7 @@ Assess whether procedure distinctions actually matter by running:
 ```r
 base::source("R/shared_preop_screening_model.R")
 model_inputs <- make_shared_preop_screening_inputs()
-base::str(model_inputs)
+utils::str(model_inputs)
 
 # Populate clinical probabilities, costs, and utilities from
 # documented studies or clearly labeled expert elicitation.

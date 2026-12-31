@@ -132,6 +132,20 @@ uses fixed JPEG filenames and overwrites them on subsequent runs.
 See the [reproducibility guide](docs/REPRODUCIBILITY_AND_EXTENSION.md)
 for a run-record checklist.
 
+### Run the tests
+
+From the repository root, in a terminal:
+
+```bash
+Rscript -e 'testthat::test_file("tests/test_end_to_end.R")'
+Rscript -e 'testthat::test_file("tests/test_flowchart_screening_model.R")'
+```
+
+The end-to-end tests run every script, every R example in this README and in
+`docs/`, and all three models in new R sessions, and check the totals against a
+second calculation. They take about a minute and also need `testthat` and
+`assertthat`.
+
 ## Model Parameters and Defaults
 
 Defaults combine literature-derived estimates with explicit modeling

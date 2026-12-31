@@ -148,6 +148,10 @@ run_colpocleisis_selective_testing_model <- function(
   output_dir = base::getwd(),
   save_csv = FALSE
 ) {
+  # The pipe comes from dplyr here, so that the model runs after source() alone,
+  # as the README shows, without library(dplyr).
+  `%>%` <- dplyr::`%>%`
+
   validate_probability <- function(numeric_value, value_name) {
     if (!base::is.numeric(numeric_value) ||
         length(numeric_value) != 1 ||
