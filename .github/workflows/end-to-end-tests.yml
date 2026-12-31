@@ -1,0 +1,44 @@
+name: End-to-end tests
+
+on:
+  pull_request:
+    paths:
+      - "**.R"
+      - "**.md"
+      - ".github/workflows/end-to-end-tests.yml"
+  push:
+    branches: [master]
+    paths:
+      - "**.R"
+      - "**.md"
+      - ".github/workflows/end-to-end-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::assertthat
+            any::dplyr
+            any::forcats
+            any::ggplot2
+            any::purrr
+            any::readr
+            any::rlang
+            any::scales
+            any::testthat
+            any::tibble
+            any::tidyr
+      - name: Run every script, example and model from start to finish
+        run: Rscript -e 'testthat::test_file("tests/test_end_to_end.R", stop_on_failure = TRUE)'
