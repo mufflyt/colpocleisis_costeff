@@ -2,7 +2,8 @@
 # generate_figures.R
 # Generates publication-quality figures for colpocleisis selective testing model
 
-required_pkgs <- c("ggplot2", "dplyr", "tibble", "tidyr", "scales", "forcats")
+required_pkgs <- c("ggplot2", "dplyr", "tibble", "tidyr", "scales", "forcats",
+                   "assertthat", "purrr", "readr", "rlang")
 missing_pkgs <- required_pkgs[
   !vapply(required_pkgs, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -14,19 +15,14 @@ if (length(missing_pkgs) > 0) {
   )
 }
 
-library(tibble)
-library(dplyr)
-library(purrr)
-
 base::message("Sourcing model...")
-script_dir <- tryCatch(
+script_dir <- base::tryCatch(
   base::dirname(base::sys.frame(1)$ofile),
   error = function(e) base::getwd()
 )
-source(
-  file.path(script_dir, "colpocleisis_selective_testing_model.R"),
-  local = FALSE
-)
+base::source(base::file.path(
+  script_dir, "R", "colpocleisis_selective_testing_model.R"
+))
 
 # Ensure output directory exists
 output_path <- file.path(base::getwd(), "output")
@@ -155,7 +151,8 @@ sensitivity_params <- tibble::tibble(
 )
 
 get_preferred_nmb <- function(param_name, param_value) {
-  args_list <- list(surgery_count = 10000)
+  # 12 quiet runs: the base case above has already shown every step
+  args_list <- list(surgery_count = 10000, verbose = FALSE)
   args_list[[param_name]] <- param_value
   run_result <- do.call(run_colpocleisis_selective_testing_model, args_list)
   run_result$strategy_table |>
@@ -193,12 +190,20 @@ tornado_tbl <- dplyr::bind_rows(tornado_rows) |>
     val_left = dplyr::if_else(left_is_low, param_low_val, param_high_val),
     val_right = dplyr::if_else(left_is_low, param_high_val, param_low_val),
     label_left = dplyr::case_when(
-      param_format == "dollar" ~ paste0("$", formatC(val_left, format = "f", digits = 0, big.mark = ",")),
-      param_format == "pct" ~ paste0(formatC(val_left * 100, format = "f", digits = 1), "%")
+      param_format == "dollar" ~ paste0(
+        "$", formatC(val_left, format = "f", digits = 0, big.mark = ",")
+      ),
+      param_format == "pct" ~ paste0(
+        formatC(val_left * 100, format = "f", digits = 1), "%"
+      )
     ),
     label_right = dplyr::case_when(
-      param_format == "dollar" ~ paste0("$", formatC(val_right, format = "f", digits = 0, big.mark = ",")),
-      param_format == "pct" ~ paste0(formatC(val_right * 100, format = "f", digits = 1), "%")
+      param_format == "dollar" ~ paste0(
+        "$", formatC(val_right, format = "f", digits = 0, big.mark = ",")
+      ),
+      param_format == "pct" ~ paste0(
+        formatC(val_right * 100, format = "f", digits = 1), "%"
+      )
     )
   )
 
@@ -246,6 +251,8 @@ base::message("Generating Figure 3: Threshold plot...")
 
 prevalence_grid <- seq(0.001, 0.05, length.out = 150)
 threshold_rows <- list()
+base::message("  Running the model quietly at ", length(prevalence_grid),
+              " cancer rates from 0.1% to 5%.")
 
 for (idx in seq_along(prevalence_grid)) {
   prev_val <- prevalence_grid[idx]
@@ -254,7 +261,8 @@ for (idx in seq_along(prevalence_grid)) {
   run_result <- run_colpocleisis_selective_testing_model(
     surgery_count = 10000,
     high_risk_prevalence = prev_val,
-    low_risk_prevalence = low_risk_val
+    low_risk_prevalence = low_risk_val,
+    verbose = FALSE
   )
   nmb_by_strategy <- run_result$strategy_table |>
     dplyr::select(strategy, net_monetary_benefit) |>

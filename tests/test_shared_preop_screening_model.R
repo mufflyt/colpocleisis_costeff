@@ -1,6 +1,9 @@
 # Structural smoke tests. All parameter values here are illustrative.
 # They are NOT estimates and MUST NOT be reported as research findings.
-base::source("R/shared_preop_screening_model.R")
+base::source(base::file.path(
+  if (base::file.exists("run_example.R")) "." else "..",
+  "R", "shared_preop_screening_model.R"
+))
 model_inputs <- make_shared_preop_screening_inputs()
 
 model_inputs$prevalence <- c(ein = 0.003, cancer = 0.005)

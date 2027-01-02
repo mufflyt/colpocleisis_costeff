@@ -2,7 +2,9 @@
 
 ## Source-of-truth inventory
 
-- `colpocleisis_selective_testing_model.R`: computational implementation.
+- `R/colpocleisis_selective_testing_model.R`: computational implementation
+  (the file of the same name in the main folder only loads it).
+- `renv.lock`: the exact R and package versions the tests are run with.
 - `generate_figures.R`: three figure-generation routines.
 - `run_example.R`: small example runner.
 - `manuscript.txt`: structured abstract plus figure legends; **not**
@@ -43,13 +45,10 @@ files with those names. Archive figures with an external timestamp
 or change the script in a separately reviewed code PR if preservation
 is needed. `output/` is not committed by default.
 
-The script creates `output/`, but for model-only CSV runs ensure
-the folder exists first, for example:
+The figure script and the model both create the output folder if it is
+missing.
 
-```r
-base::dir.create("output", showWarnings = FALSE, recursive = TRUE)
-```
-
+Restore the recorded versions first (`renv::restore()`, see the README).
 Capture R version, `utils::sessionInfo()`, git commit SHA, run date,
 input overrides, and output filenames in a run record. Do not silently
 change default assumptions while recreating conference figures.

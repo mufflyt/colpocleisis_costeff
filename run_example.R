@@ -1,9 +1,6 @@
-library(tibble)
-library(dplyr)
-library(purrr)
-library(readr)
-
-source("colpocleisis_selective_testing_model.R")
+# The LeFort model's base case: prints every table and saves two CSV files.
+# From the repository root: Rscript run_example.R
+base::source("R/colpocleisis_selective_testing_model.R")
 
 strategy_bundle <- run_colpocleisis_selective_testing_model(
   surgery_count = 10000,
@@ -11,14 +8,14 @@ strategy_bundle <- run_colpocleisis_selective_testing_model(
   output_dir = "output"
 )
 
-cat("\n=== Strategy Table ===\n")
-print(strategy_bundle$strategy_table)
+base::cat("\n=== Strategy Table ===\n")
+base::print(strategy_bundle$strategy_table)
 
-cat("\n=== Efficiency Frontier ===\n")
-print(strategy_bundle$frontier_table)
+base::cat("\n=== Efficiency Frontier ===\n")
+base::print(strategy_bundle$frontier_table)
 
-cat("\n=== Summary ===\n")
-cat(strategy_bundle$summary_sentence, "\n")
+base::cat("\n=== Summary ===\n")
+base::cat(strategy_bundle$summary_sentence, "\n")
 
-cat("\n=== Assumptions ===\n")
-print(strategy_bundle$assumptions)
+base::cat("\n=== Assumptions ===\n")
+base::print(strategy_bundle$assumptions)

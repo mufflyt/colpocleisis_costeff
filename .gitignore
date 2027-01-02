@@ -4,3 +4,7 @@
 .Ruserdata
 output/
 *.csv
+renv/
+*.Rcheck/
+*.tar.gz
+!tests/hall_of_shame/*.csv

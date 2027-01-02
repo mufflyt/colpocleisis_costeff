@@ -78,7 +78,7 @@ Every artifact you need to write the paper is already in the repo. You should no
 | `output/figure2_tornado.jpeg` | Figure 2: one-way sensitivity tornado diagram. |
 | `output/figure3_threshold.jpeg` | Figure 3: threshold analysis (the 0.72% prevalence inflection point). |
 | `output/*.csv` | Numeric strategy and frontier tables — these are the exact numbers behind the figures, so you can pull any value into the Results section verbatim. |
-| `colpocleisis_selective_testing_model.R` | The model itself — ~880 lines of documented R. You should not need to edit this. It is the single source of truth for what the model does. |
+| `R/colpocleisis_selective_testing_model.R` | The model itself, documented R with one short function per step. You should not need to edit this. It is the single source of truth for what the model does. |
 | `generate_figures.R` | The script that produces the three JPEGs. You should not need to edit this either. |
 | `run_example.R` | A 24-line wrapper that runs the model and prints the strategy table, frontier, and summary sentence. |
 
@@ -215,7 +215,7 @@ You can write the entire paper without ever opening RStudio. But if you want to 
 **Install R** (≥ 4.2) from cran.r-project.org. Then in R:
 
 ```r
-install.packages(c("tibble", "dplyr", "purrr", "rlang", "readr",
+install.packages(c("assertthat", "tibble", "dplyr", "purrr", "rlang", "readr",
                    "ggplot2", "scales", "forcats", "tidyr"))
 ```
 
