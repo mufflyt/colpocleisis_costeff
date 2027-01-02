@@ -1,0 +1,13 @@
+parameter,value
+delayed_cancer_cost,0
+baseline_capture,0
+tvus_sensitivity,0.2
+tvus_specificity,1
+tvus_cost,100
+tvus_abnormal_workup_cost,0
+pipelle_conditional_sensitivity,0.5
+pipelle_conditional_specificity,1
+pipelle_inadequate_rate,0
+pipelle_cost,300
+concurrent_dnc_sensitivity,1
+concurrent_dnc_effective_detection_credit,1

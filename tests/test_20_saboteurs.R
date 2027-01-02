@@ -2,7 +2,10 @@
 # Every input below is synthetic; NEVER cite as clinical evidence.
 # Run from repository root:
 # base::source("tests/test_20_saboteurs.R")
-base::source("R/shared_preop_screening_model.R")
+base::source(base::file.path(
+  if (base::file.exists("run_example.R")) "." else "..",
+  "R", "shared_preop_screening_model.R"
+))
 
 make_synthetic_inputs <- function() {
   synthetic <- make_shared_preop_screening_inputs()

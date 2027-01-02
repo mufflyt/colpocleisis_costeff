@@ -1,0 +1,37 @@
+Package: colpocleisiscosteff
+Title: Cost-Effectiveness of Endometrial Evaluation Before Prolapse Surgery
+Version: 0.2.0
+Authors@R:
+    person("Tyler", "Muffly", email = "mufflyt@users.noreply.github.com",
+           role = c("aut", "cre"))
+Description: Decision models that compare testing the endometrium before
+    prolapse surgery with not testing: the LeFort colpocleisis model with its
+    efficiency frontier, a shared model for six operations, and a model that
+    follows the study's flowcharts. The last two start with blank inputs, so
+    that no clinical value is ever guessed.
+License: None chosen yet
+URL: https://github.com/mufflyt/colpocleisis_costeff
+BugReports: https://github.com/mufflyt/colpocleisis_costeff/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
+    assertthat,
+    dplyr (>= 1.1.0),
+    purrr,
+    readr,
+    rlang,
+    tibble,
+    tidyr
+Suggests:
+    covr,
+    forcats,
+    ggplot2 (>= 3.4.0),
+    lintr,
+    roxygen2,
+    scales,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

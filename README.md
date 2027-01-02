@@ -70,27 +70,37 @@ LeFort colpocleisis obliterates the vaginal canal, making subsequent uterine eva
 
 ```
 colpocleisis_costeff/
-├── colpocleisis_selective_testing_model.R   # Main model function
-├── run_example.R                            # Quick-start script (runs base case, prints results)
-├── generate_figures.R                       # Generates all 3 publication figures
-├── manuscript.txt                           # Abstract text (393 words) + figure legends
-├── output/                                  # Generated figures and CSV tables (gitignored)
-│   ├── figure1_ce_plane.jpeg
-│   ├── figure2_tornado.jpeg
-│   ├── figure3_threshold.jpeg
-│   └── *.csv (strategy and frontier tables)
-└── .gitignore
+├── R/                                       # The three models
+│   ├── colpocleisis_selective_testing_model.R   # LeFort model (the abstract)
+│   ├── shared_preop_screening_model.R           # Six operations, blank inputs
+│   └── flowchart_screening_model.R              # Follows the study flowcharts
+├── tests/                                   # run_all_tests.R runs every one
+│   └── hall_of_shame/                       # Inputs that once showed a bug
+├── docs/                                    # Model specification and study plan
+├── man/                                     # Help pages, made from the code
+├── run_example.R                            # Base case: prints and saves tables
+├── generate_figures.R                       # The 3 publication figures
+├── colpocleisis_selective_testing_model.R   # Old name; loads the one in R/
+├── manuscript.txt                           # Abstract (393 words) and legends
+├── DESCRIPTION, NAMESPACE, renv.lock        # Packages needed, exact versions
+├── CONTRIBUTING.md, NEWS.md                 # How to work here; what changed
+└── output/                                  # Figures and tables (not in git)
 ```
 
 ## How to Run
 
 ### Prerequisites
 
-R (tested on 4.4.x) with these packages:
+R 4.1 or newer. The packages needed are listed once, in `DESCRIPTION`. From the
+repository root in R:
 
 ```r
-install.packages(c("tibble", "dplyr", "purrr", "rlang", "readr", "ggplot2", "scales", "forcats", "tidyr"))
+install.packages("remotes")
+remotes::install_deps(dependencies = TRUE)
 ```
+
+For the exact versions the tests were run with (R 4.3.3), use
+`renv::restore(library = .libPaths()[1])`, which reads `renv.lock`.
 
 ### Run the base-case model
 
@@ -137,14 +147,16 @@ for a run-record checklist.
 From the repository root, in a terminal:
 
 ```bash
-Rscript -e 'testthat::test_file("tests/test_end_to_end.R")'
-Rscript -e 'testthat::test_file("tests/test_flowchart_screening_model.R")'
+Rscript tests/run_all_tests.R          # every test, about a minute
+Rscript tests/run_all_tests.R smoke    # the smoke test alone, seconds
 ```
 
-The end-to-end tests run every script, every R example in this README and in
-`docs/`, and all three models in new R sessions, and check the totals against a
-second calculation. They take about a minute and also need `testthat` and
-`assertthat`.
+The smoke test sends 100 women through each model and runs first; if it fails,
+nothing slower starts. The end-to-end tests then run every script, every R
+example in this README and in `docs/`, and all three models in new R sessions,
+and check the totals against a second calculation. GitHub runs all of it on
+every pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) before changing
+anything.
 
 ## Model Parameters and Defaults
 
@@ -219,7 +231,7 @@ Manuscript (393 words) is in `manuscript.txt` with figure legends appended.
 
 ## Methodological source
 
-The decision-model architecture in this repository — single self-contained R file, explicit parameter defaults, efficiency-frontier analysis with strong and extended dominance removal, one-way sensitivity, and threshold analysis — is patterned after the companion code published with:
+The decision-model architecture in this repository — one self-contained R file per model, explicit parameter defaults, efficiency-frontier analysis with strong and extended dominance removal, one-way sensitivity, and threshold analysis — is patterned after the companion code published with:
 
 > Larose TL, Meheus F, Brennan P, Johansson M, Robbins HA. **Assessment of biomarker testing for lung cancer screening eligibility.** *JAMA Netw Open.* 2020;3(3):e200409. doi:[10.1001/jamanetworkopen.2020.0409](https://doi.org/10.1001/jamanetworkopen.2020.0409).
 >

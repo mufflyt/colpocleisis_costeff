@@ -33,9 +33,11 @@ measured prevalence for all colpocleisis patients.
 
 Code entry point:
 `run_colpocleisis_selective_testing_model()` in
-`colpocleisis_selective_testing_model.R`, beginning near line 122.
-The strategy-specific cost/QALY arithmetic is near lines 477-614;
-the assembled strategy table and cost components are near lines 621-697.
+`R/colpocleisis_selective_testing_model.R`, in its argument list.
+The strategy-specific cost/QALY arithmetic is in `count_no_testing()`,
+`count_selective_tvus()`, `count_selective_pipelle()` and
+`count_concurrent_dnc()`; the cost components of every strategy are added up
+in `make_strategy_row()`.
 
 ## Endpoint definitions
 

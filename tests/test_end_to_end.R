@@ -17,7 +17,7 @@ base::dir.create(sandbox)
 base::invisible(base::file.copy(
   base::file.path(repository_root, base::c(
     "colpocleisis_selective_testing_model.R", "generate_figures.R",
-    "run_example.R", "README.md", "ONBOARDING.md", "R", "docs", "tests"
+    "run_example.R", "DESCRIPTION", "README.md", "ONBOARDING.md", "R", "docs", "tests"
   )),
   sandbox, recursive = TRUE
 ))
@@ -184,6 +184,31 @@ testthat::test_that("every documented example of the flowchart model runs", {
   testthat::expect_true("[1] 72" %in% session$console_lines)
 })
 
+testthat::test_that("every documented example of the other two models runs", {
+  for (model_file in base::c("colpocleisis_selective_testing_model.R",
+                             "shared_preop_screening_model.R")) {
+    examples <- read_documented_examples(base::file.path("R", model_file))
+    testthat::expect_gte(base::sum(base::grepl("^# Example ", examples)), 3)
+    session <- run_in_new_session(
+      base::c(base::sprintf("base::source(\"R/%s\")", model_file), examples),
+      base::paste0("examples_", model_file))
+    testthat::expect_equal(session$exit_code, 0L, info = session$last_lines)
+    # what the examples say they print is what they print, apart from spaces
+    # and the times sign, which is a plain x where R can't draw one
+    squeeze <- function(text_lines) {
+      base::trimws(base::gsub(
+        "[[:space:]]+", " ", base::gsub("\u00d7", "x", text_lines)))
+    }
+    promised <- base::sub("^#> ?", "", base::grep(
+      "^#>", examples, value = TRUE))
+    testthat::expect_gt(base::length(promised), 3)
+    for (one_line in squeeze(promised)) {
+      testthat::expect_true(one_line %in% squeeze(session$console_lines),
+                            info = one_line)
+    }
+  }
+})
+
 # The scripts -----------------------------------------------------------------
 
 testthat::test_that("run_example.R prints every part and saves both tables", {
@@ -269,7 +294,9 @@ run_lefort <- function(...) base::suppressMessages(
 testthat::test_that("LeFort model: costs and healthy years by hand", {
   strategies <- base::as.data.frame(run_lefort()$strategy_table)
   base::rownames(strategies) <- strategies$strategy
-  high_risk <- 3000; cancers <- 3000 * 0.0056; healthy <- 3000 - cancers
+  high_risk <- 3000
+  cancers <- 3000 * 0.0056
+  healthy <- 3000 - cancers
   all_cancers <- cancers + 7000 * 0.0022
   found_anyway <- all_cancers * 0.10
   open_to_gain <- cancers * 0.90

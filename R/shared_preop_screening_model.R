@@ -14,15 +14,80 @@
 #' @param prevalence Named numeric vector: ein, cancer.
 #' @param surgery_count Hypothetical number undergoing each procedure.
 #' @param willingness_to_pay Dollars per incremental QALY.
+#' @param verbose `TRUE` prints each step to the console.
 #' @return Tibble of expected outcomes by procedure and strategy.
+#'
+#' @examples
+#' # Every number below is MADE UP to show how the function works.
+#' made_up <- make_shared_preop_screening_inputs(verbose = FALSE)
+#' made_up$prevalence <- base::c(ein = 0.02, cancer = 0.01)
+#' made_up$procedures <- dplyr::mutate(
+#'   made_up$procedures, post_detection_prob = 0.6, cost_pre = 4000,
+#'   cost_post = 9000, cost_missed = 14000, qaly_pre = -0.01,
+#'   qaly_post = -0.04, qaly_missed = -0.09
+#' )
+#' tested <- made_up$screening$strategy != "no_screen"
+#' made_up$screening$sensitivity_ein[tested] <- 0.7
+#' made_up$screening$sensitivity_cancer[tested] <- 0.8
+#' made_up$screening$specificity[tested] <- 0.9
+#' made_up$screening$testing_cost[tested] <- base::c(100, 200)
+#' made_up$screening$positive_followup_cost[tested] <- 300
+#' made_up$screening$false_positive_cost[tested] <- 250
+#' made_up$screening$testing_qaly_loss[tested] <- 0.0001
+#' made_up$screening$false_positive_qaly_loss[tested] <- 0.002
+#'
+#' # Example 1: 1,000 women for each operation
+#' thousand_women <- run_shared_preop_screening_model(
+#'   procedures = made_up$procedures,
+#'   screening = made_up$screening,
+#'   prevalence = made_up$prevalence,
+#'   surgery_count = 1000,
+#'   willingness_to_pay = 50000,
+#'   verbose = TRUE
+#' )
+#' base::nrow(thousand_women)
+#' #> [1] 18
+#'
+#' # Example 2: twice the women, twice the cost
+#' two_thousand_women <- run_shared_preop_screening_model(
+#'   procedures = made_up$procedures,
+#'   screening = made_up$screening,
+#'   prevalence = made_up$prevalence,
+#'   surgery_count = 2000,
+#'   willingness_to_pay = 50000,
+#'   verbose = FALSE
+#' )
+#' base::sum(two_thousand_women$total_cost) /
+#'   base::sum(thousand_women$total_cost)
+#' #> [1] 2
+#'
+#' # Example 3: no disease at all, so testing can only cost money
+#' no_disease <- run_shared_preop_screening_model(
+#'   procedures = made_up$procedures,
+#'   screening = made_up$screening,
+#'   prevalence = base::c(ein = 0, cancer = 0),
+#'   surgery_count = 1000,
+#'   willingness_to_pay = 100000,
+#'   verbose = FALSE
+#' )
+#' base::max(no_disease$incremental_nmb)
+#' #> [1] 0
+#' @importFrom dplyr arrange desc filter group_by if_else left_join mutate
+#' @importFrom dplyr summarise ungroup
+#' @importFrom rlang .data
+#' @importFrom tibble tibble
+#' @importFrom tidyr crossing
+#' @export
 run_shared_preop_screening_model <- function(
   procedures,
   screening,
   prevalence,
   surgery_count = 10000,
-  willingness_to_pay = 100000
+  willingness_to_pay = 100000,
+  verbose = TRUE
 ) {
-  base::message("Validating procedure, screening, and prevalence inputs.")
+  log_shared <- function(...) if (verbose) base::message(...)
+  log_shared("Validating procedure, screening, and prevalence inputs.")
   required_procedure <- c(
     "procedure", "pathology", "post_detection_prob", "cost_pre",
     "cost_post", "cost_missed", "qaly_pre", "qaly_post",
@@ -114,7 +179,7 @@ run_shared_preop_screening_model <- function(
       no_screen$false_positive_qaly_loss != 0) {
     base::stop("Provide a zero-cost, zero-detection no_screen row.")
   }
-  base::message("Expanding every screening strategy across procedures.")
+  log_shared("Expanding every screening strategy across procedures.")
   scenario_grid <- tidyr::crossing(
     procedure = procedure_ids,
     screening
@@ -152,7 +217,7 @@ run_shared_preop_screening_model <- function(
       true_positive_followup_cost = .data$detected_pre *
         .data$positive_followup_cost
     )
-  base::message("Aggregating expected disease and testing outcomes.")
+  log_shared("Aggregating expected disease and testing outcomes.")
   disease_summary <- pathology_grid |>
     dplyr::group_by(.data$procedure, .data$strategy) |>
     dplyr::summarise(
@@ -199,7 +264,7 @@ run_shared_preop_screening_model <- function(
       .data$procedure,
       dplyr::desc(.data$nmb)
     )
-  base::message(
+  log_shared(
     "Model complete: ", base::nrow(comparison_table),
     " procedure-strategy combinations."
   )
@@ -210,7 +275,31 @@ run_shared_preop_screening_model <- function(
 #'
 #' All clinical downstream inputs are NA on purpose. Complete and
 #' validate them against evidence or explicit expert elicitation.
-make_shared_preop_screening_inputs <- function() {
+#'
+#' @param verbose `TRUE` says in the console what was made.
+#' @return A list of three parts to fill in: `procedures`, `screening` and
+#'   `prevalence`.
+#'
+#' @examples
+#' # Example 1: what there is to fill in
+#' blank_inputs <- make_shared_preop_screening_inputs(verbose = TRUE)
+#' base::names(blank_inputs)
+#' #> [1] "procedures" "screening"  "prevalence"
+#'
+#' # Example 2: six operations, each with an EIN row and a cancer row
+#' base::nrow(make_shared_preop_screening_inputs(verbose = FALSE)$procedures)
+#' #> [1] 12
+#'
+#' # Example 3: nothing is guessed, so the rates start out blank
+#' make_shared_preop_screening_inputs(verbose = FALSE)$prevalence
+#' #>    ein cancer
+#' #>     NA     NA
+#' @importFrom dplyr mutate
+#' @importFrom tibble tibble
+#' @importFrom tidyr crossing
+#' @export
+make_shared_preop_screening_inputs <- function(verbose = TRUE) {
+  log_shared <- function(...) if (verbose) base::message(...)
   procedure_ids <- c(
     "tvh_usls", "usls_hysteropexy", "ssls_hysteropexy",
     "tlh_scp", "sch_scp", "sacral_hysteropexy"
@@ -239,7 +328,7 @@ make_shared_preop_screening_inputs <- function() {
     testing_qaly_loss = c(0, NA_real_, NA_real_),
     false_positive_qaly_loss = c(0, NA_real_, NA_real_)
   )
-  base::message(
+  log_shared(
     "Created blank clinical parameter tables for 6 procedures."
   )
   return(base::list(
