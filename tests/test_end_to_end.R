@@ -194,8 +194,11 @@ testthat::test_that("every documented example of the other two models runs", {
       base::paste0("examples_", model_file))
     testthat::expect_equal(session$exit_code, 0L, info = session$last_lines)
     # what the examples say they print is what they print, apart from spaces
-    squeeze <- function(text_lines) base::trimws(base::gsub(
-      "[[:space:]]+", " ", text_lines))
+    # and the times sign, which is a plain x where R can't draw one
+    squeeze <- function(text_lines) {
+      base::trimws(base::gsub(
+        "[[:space:]]+", " ", base::gsub("\u00d7", "x", text_lines)))
+    }
     promised <- base::sub("^#> ?", "", base::grep(
       "^#>", examples, value = TRUE))
     testthat::expect_gt(base::length(promised), 3)
